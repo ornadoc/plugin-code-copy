@@ -1,0 +1,4 @@
+name: code-copy
+version: 1.0.0
+description: "Adds a Copy button to every code block of a website"
+head: [cat, ./head.html]
