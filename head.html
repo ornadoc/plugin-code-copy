@@ -2,13 +2,14 @@
 .code-copy{position:relative}
 .code-copy>button{position:absolute;top:8px;right:8px;padding:3px 10px;font:12px/1.5 var(--font,sans-serif);color:#e6edf3;background:#30363d;border:1px solid #6e7681;border-radius:6px;cursor:pointer;opacity:0;transition:opacity .15s}
 .code-copy:hover>button,.code-copy>button:focus-visible{opacity:1}
-@media(hover:none){.code-copy>button{opacity:1}}
+@media(hover:none){.code-copy>button{opacity:1}.code-copy>pre{padding-right:76px}} /* always there on touch screens: keep the text clear of it */
 @media print{.code-copy>button{display:none}}
 </style>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
   if(!navigator.clipboard)return; // browsers offer it on https:// and localhost only
   document.querySelectorAll("pre>code").forEach(function(code){
+    if(code.closest(".orna-slide,.no-copy"))return; // slides shrink to fit the screen, and the button with them; authors write class:no-copy
     var pre=code.parentNode,box=document.createElement("div"),b=document.createElement("button"),timer;
     // The button sits in a box around the <pre>: inside it, it would scroll away with long lines.
     box.className="code-copy";pre.replaceWith(box);box.append(pre,b);

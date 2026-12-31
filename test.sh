@@ -14,6 +14,8 @@ unset ORNA_CONFIG
 mkdir -p "$tmp/site/docs"
 printf '# Home\n\n```go\nfmt.Println("a<b")\nx := 1\n```\n\n```\nplain\n```\n\nInline `code`.\n' >"$tmp/site/index.orna"
 printf '# Guide\n' >"$tmp/site/docs/guide.orna"
+printf -- '---\nlayout: slides\n---\n# Deck\n\n```\nplain\n```\n' >"$tmp/site/deck.orna"
+printf '::: section class:no-copy\n```\nhidden\n```\n:::\n\n```\nshown\n```\n' >"$tmp/site/some.orna"
 "$orna" build "$tmp/site" -o "$tmp/dist" 2>"$tmp/log" || { cat "$tmp/log" >&2; exit 1; }
 "$orna" build "$tmp/site/index.orna" -o "$tmp/dist/single.html" >/dev/null 2>&1
 
@@ -33,6 +35,12 @@ if [[ -n "$chrome" ]]; then
   expect dom.html 'data-copied="&quot;fmt.Println(\&quot;a&lt;b\&quot;)\nx := 1&quot;"'
   expect dom.html '>Copied</button>'
   [[ $(grep -o '<div class="code-copy">' "$tmp/dom.html" | wc -l) -eq 2 ]] || { echo "FAIL not one button per code block" >&2; fail=1; }
+  "$chrome" --headless --no-sandbox --disable-gpu --user-data-dir="$tmp/chrome" --virtual-time-budget=1000 --dump-dom "file://$tmp/dist/deck.html" >"$tmp/deck.html" 2>/dev/null
+  expect deck.html 'plain'
+  reject deck.html '<div class="code-copy">'
+  "$chrome" --headless --no-sandbox --disable-gpu --user-data-dir="$tmp/chrome" --virtual-time-budget=1000 --dump-dom "file://$tmp/dist/some.html" >"$tmp/some.html" 2>/dev/null
+  expect some.html 'hidden'
+  [[ $(grep -o '<div class="code-copy">' "$tmp/some.html" | wc -l) -eq 1 ]] || { echo "FAIL class:no-copy does not leave out just its own button" >&2; fail=1; }
 else
   echo "no Chrome: the click was not tested" >&2
 fi

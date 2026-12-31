@@ -34,7 +34,17 @@ There is nothing to set up. The button shows when the pointer is over a code blo
 
 - It works in websites (`orna build <folder>` and `orna preview`), not in single documents.
 - Browsers only let a page copy on `https://` or `localhost`. On plain `http://` there is no button.
-- Diagrams from the [mermaid plugin](https://github.com/ornadoc/plugin-mermaid) get no button.
+- Diagrams from the [mermaid plugin](https://github.com/ornadoc/plugin-mermaid) get no button, and neither does code on slides.
+
+To leave the button out somewhere, put `class:no-copy` on the block around the code. It works on any block, for all the code in it, and needs an Ornadoc version with the `class:` option:
+
+````md
+::: container class:no-copy
+```sh
+make build
+```
+:::
+````
 
 To change how it looks, use the site's `custom.css`:
 
